@@ -426,3 +426,103 @@ The requirement is to investigate every failed commit workflow and follow it wit
 - [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
 - [ ] Run the final repository-wide validation and verify the deployed site.
 - Do not mark the repository audit complete until every tracked file has been read and recorded.
+
+
+## Completed batch: configuration prompt validation and network documentation
+
+Code checkpoint before this checkpoint-document update:
+- `bf33c9303c7d034ccc52f09be101d28a942528d8`
+- Recursive tree: 374 entries / 349 blobs, `truncated=false`.
+- All changes were committed directly to `main`; no PRs were created.
+
+### Complete files read
+
+- `js/config.js`
+- `js/network/README.md`
+- `js/runtime/README.md`
+- `data/contemplative-prompts.json`
+
+### Confirmed findings and repairs
+
+1. Contemplative prompt helpers — `js/config.js`
+   - `getRandomContemplativeQuestion()` could return malformed non-string values from an invalid prompt list.
+   - `isContemplativeReady()` and `listContemplativeDimensions()` counted any non-empty question array, even if it contained no usable question.
+   - The helpers now validate the prompts object, dimension records and question strings; dimension names fall back safely to the key.
+   - Added regression tests in `tests/resilience-security.test.mjs` covering malformed dimensions, empty lists and mixed-type question arrays.
+
+2. Network architecture documentation — `js/network/README.md`
+   - The existing file stopped after the introductory paragraph and did not document the actual `dictionary-db.js` module or the current request-response contract.
+   - Replaced the incomplete text with a complete description of DataHub, VDBus, DictionaryDB, the NetworkLayer facade, data flow and runtime requirements.
+   - Read `js/runtime/README.md` and `data/contemplative-prompts.json` in full for architecture and schema context; no changes were needed in those two files.
+
+### Relevant commits
+
+- Configuration helper validation: `8f491f48c7fdc2b6c0588caabc762690601f97a8`.
+- Prompt helper regression tests: `290c02169e88166c9199fd2f69074c2909100e19`.
+- Network documentation completion: `bf33c9303c7d034ccc52f09be101d28a942528d8`.
+
+### Validation
+
+Final code/documentation checkpoint `bf33c9303c7d034ccc52f09be101d28a942528d8`:
+- Runtime validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791978
+- Data validation: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791969
+- GitHub Pages deployment: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791985
+- Manifest update: **success** — https://github.com/thandanh83-sys/van_hien/actions/runs/47497791973
+
+### Remaining repository-wide work
+
+- [ ] Continue reviewing remaining repository files, beginning with Python tooling and data-generation scripts.
+- [ ] Review every JSON data file: IDs, schema, references, duplicates, provenance and verification status.
+- [ ] Review all workflows, manifests, service-worker cache and deployment behavior.
+- [ ] Review HTML, CSS, assets and user-facing content.
+- [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
+- [ ] Run the final repository-wide validation and verify the deployed site.
+- Do not mark the repository audit complete until every tracked file has been read and recorded.
+
+
+## Completed batch: contemplative prompt configuration validation
+
+Code checkpoint:
+- `290c02169e88166c9199fd2f69074c2909100e19` (prompt-helper fix and regression tests).
+- Follow-up repository documentation commit: `bf33c9303c7d034ccc52f09be101d28a942528d8`.
+- Recursive tree at the follow-up commit: 374 entries / 349 blobs, `truncated=false`.
+- All changes were committed directly to `main`; no PRs were created.
+
+### Files read and updated
+
+- `js/config.js` — reviewed the complete configuration module and its contemplative prompt helper functions.
+- `tests/resilience-security.test.mjs` — reviewed the complete test file and added regression coverage for malformed prompt data.
+
+### Confirmed finding and repair
+
+- The contemplative prompt helpers previously trusted the shape of `APP_DATA.CONTEMPLATIVE_PROMPTS` and the contents of each `questions` array.
+- A malformed dimension could make the random-question helper return a non-string value; empty or invalid question entries could also make readiness checks report a usable prompt collection when no valid question existed.
+- `getRandomContemplativeQuestion()` now validates the dimension key, collection shape, dimension shape, and filters questions to non-empty strings.
+- `isContemplativeReady()` now requires at least one non-empty string question in a valid dimension.
+- `listContemplativeDimensions()` now excludes malformed/empty dimensions, counts only valid questions, and safely falls back to the dimension key when its display name is invalid.
+- Added tests for valid entries, blank strings, non-string entries, malformed dimensions, unknown keys, invalid input, and collections with no valid questions.
+
+### Commits and validation
+
+- Helper implementation: `8f491f48c7fdc2b6c0588caabc762690601f97a8`.
+- Regression tests: `290c02169e88166c9199fd2f69074c2909100e19`.
+- Subsequent network architecture documentation commit: `bf33c9303c7d034ccc52f09be101d28a942528d8`.
+- On the test commit `290c021...`, runtime and data validation succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497774266
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497774256
+  - Deployment run was cancelled because a newer deployment superseded it.
+- On the latest verified main commit `bf33c930...`, runtime, data validation, deployment and manifest update all succeeded:
+  - Runtime: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791978
+  - Data: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791969
+  - Deploy: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791985
+  - Manifest update: https://github.com/thandanh83-sys/van_hien/actions/runs/47497791973
+
+### Remaining work
+
+- [ ] Continue reading every remaining JavaScript source module and document each complete-file review.
+- [ ] Continue the JSON catalogue and provenance audit.
+- [ ] Review Python tools, generated-data pipelines, workflows, manifests and service-worker behavior.
+- [ ] Review HTML, CSS, assets and user-facing content.
+- [ ] Verify browser behavior and offline flows beyond unit/CI coverage.
+- [ ] Run final full-repository validation and verify deployment.
+- Repository audit is still incomplete; do not describe it as fully reviewed or all defects as resolved.
