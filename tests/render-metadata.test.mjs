@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData } from "../js/render.js";
+import { renderRecordMetadata, renderQuoteProvenance, findRelatedAuthors, findRelatedWorks, findEncyclopediaItem, renderCopyButton, renderSkeleton, renderContemplativeQuestions, romanToInt, sortEncyData } from "../js/render.js";
 import { DataHub } from "../js/network/data-hub.js";
 
 test("RENDER — author profile exposes era, nationality, style, tags and sources safely", () => {
@@ -138,4 +138,55 @@ test("RENDER — helper functions safely normalize malformed content and counts"
   ], "ky-tai");
   assert.deepEqual(sorted.map(item => item.title), [{}, "A", "Z"]);
   assert.deepEqual(sortEncyData(null, "ky-tai"), []);
+});
+
+
+test("RENDER — quote provenance tolerates null and non-object inputs", () => {
+  assert.equal(renderQuoteProvenance(null), "");
+  assert.equal(renderQuoteProvenance("not-an-object"), "");
+  assert.equal(renderQuoteProvenance([]), "");
+  assert.equal(renderQuoteProvenance({
+    verificationStatus: "verified",
+    source: "<img src=x>",
+    verificationNote: null
+  }).includes("&lt;img"), true);
+});
+
+test("RENDER — related records reject malformed authors, works and mismatched IDs", () => {
+  const previousGraph = DataHub.getGraph;
+  const previousMetadata = DataHub.getMetadata;
+  const current = { id: "render-current-item", _group: "tinh-hoa" };
+
+  try {
+    DataHub.getMetadata = id => id === current.id
+      ? { id, group: "tinh-hoa", data: { id } }
+      : null;
+    DataHub.getGraph = () => ({
+      author: { id: "bad-author", title: {}, name: {} },
+      works: [
+        null,
+        [],
+        { id: 42, title: "Sai ID" },
+        { id: "empty-title", title: {} },
+        { id: "good-work", title: "Tác phẩm hợp lệ" }
+      ],
+      relatedWorks: [
+        null,
+        [],
+        { id: "no-title", title: {} },
+        { id: "good-related", title: "Tác phẩm liên quan" }
+      ]
+    });
+
+    assert.deepEqual(findRelatedAuthors(current), []);
+    assert.deepEqual(findRelatedWorks(current, 50).map(work => work.id), ["good-related"]);
+    assert.deepEqual(findRelatedWorks(current, 0), []);
+    assert.deepEqual(findRelatedWorks(null), []);
+    assert.deepEqual(findRelatedAuthors({ id: 42 }), []);
+    assert.equal(findEncyclopediaItem(current.id, "ky-tai"), null);
+    assert.deepEqual(findEncyclopediaItem(current.id, "tinh-hoa"), { id: current.id });
+  } finally {
+    DataHub.getGraph = previousGraph;
+    DataHub.getMetadata = previousMetadata;
+  }
 });
